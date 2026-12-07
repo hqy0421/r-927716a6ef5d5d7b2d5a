@@ -70,7 +70,7 @@ function sampleRow(engine, expected, hold, preparedAt) {
 
 export function rehearseGoals(profile, hold) {
   const estimate = modelPlan(profile, [], hold);
-  const trial = new Practice(profile, 0);
+  const trial = new Practice({...profile, doubleTapWindow: 0}, 0);
   const rows = [];
   let elapsed = 0;
   let failure = "";

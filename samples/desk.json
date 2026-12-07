@@ -6,6 +6,7 @@
   "dwell": 900,
   "minHold": 75,
   "longHold": 650,
+  "doubleTapWindow": 400,
   "items": [
     {
       "id": "lamp",

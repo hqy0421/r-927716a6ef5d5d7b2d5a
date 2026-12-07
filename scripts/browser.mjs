@@ -90,7 +90,7 @@ try {
   await waitFor(() => evaluate('document.querySelector("#start")?.disabled === false'), 'sample editor');
   await evaluate(`(() => {
     const form = document.querySelector('#profile').elements;
-    for (const [name, value] of Object.entries({mode: 'groups', key: 'KeyJ', dwell: 2000, minHold: 50, longHold: 350})) {
+    for (const [name, value] of Object.entries({mode: 'groups', key: 'KeyJ', dwell: 2000, minHold: 50, longHold: 350, doubleTapWindow: 0})) {
       form.namedItem(name).value = value;
     }
   })()`);

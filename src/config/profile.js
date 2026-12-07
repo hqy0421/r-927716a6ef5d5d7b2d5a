@@ -24,6 +24,7 @@ export function validateProfile(value) {
   const dwell = bounded(value.dwell, '停留时间', 200, 5000);
   const minHold = bounded(value.minHold, '最短按压', 0, 900);
   const longHold = bounded(value.longHold, '长按阈值', minHold + 1, 4000);
+  const doubleTapWindow = bounded(value.doubleTapWindow ?? 400, '双击时限', 0, 2000);
   if (!Array.isArray(value.items) || value.items.length < 1 || value.items.length > MAX_ITEMS) {
     throw new Error('板面须有 1–' + MAX_ITEMS + ' 个项目');
   }
@@ -47,7 +48,7 @@ export function validateProfile(value) {
     throw new Error('练习目标须指向板面中的项目');
   }
   return {version: 1, name, mode: value.mode, key: value.key, dwell, minHold, longHold,
-    items, targets: [...value.targets]};
+    doubleTapWindow, items, targets: [...value.targets]};
 }
 
 export function loadProfile(storage, fallback) {

@@ -38,7 +38,7 @@ function nameOf(id) {
 
 function fillEditor(profile) {
   draftBase = profile;
-  for (const field of ['name', 'mode', 'key', 'dwell', 'minHold', 'longHold']) {
+  for (const field of ['name', 'mode', 'key', 'dwell', 'minHold', 'longHold', 'doubleTapWindow']) {
     controls.namedItem(field).value = profile[field];
   }
   $('edit-items').replaceChildren(...profile.items.map(item => {
@@ -68,7 +68,7 @@ function fillEditor(profile) {
 function readEditor() {
   const draft = {...draftBase};
   for (const field of ['name', 'mode', 'key']) draft[field] = controls.namedItem(field).value;
-  for (const field of ['dwell', 'minHold', 'longHold']) {
+  for (const field of ['dwell', 'minHold', 'longHold', 'doubleTapWindow']) {
     draft[field] = controls.namedItem(field).valueAsNumber;
   }
   draft.items = Array.from($('edit-items').rows, row => {
@@ -104,7 +104,10 @@ function drawLayout(profile, plan) {
     return row;
   }));
   $('plan-label').textContent = profile.name + ' · ' + (profile.mode === 'rows' ? '行 → 列' : '组 → 项');
-  $('switch-guide').textContent = keyLabels[profile.key] + '是本轮开关键。聚焦板面后，短按进入或选择，长按退层或暂停，Esc 暂停。';
+  $('switch-guide').textContent = keyLabels[profile.key] + '是本轮开关键。聚焦板面后，短按进入或选择，'
+    + (profile.doubleTapWindow > 0
+      ? '同层 ' + profile.doubleTapWindow + ' ms 内再短按一次可撤回上一步，长按退层或暂停，Esc 暂停。'
+      : '长按退层或暂停，Esc 暂停。');
 }
 
 function showCursor(cursor) {
@@ -124,9 +127,15 @@ function eventDetail(event) {
   switch (event.kind) {
     case 'advance': return nameOf(detail.from) + ' → ' + nameOf(detail.to) + ' · ' + detail.steps + ' 步';
     case 'up': return detail.duration.toFixed(0) + ' ms · ' + target;
-    case 'select': return nameOf(detail.id) + (detail.goal ? (detail.match ? ' · 命中' : ' · 未命中') : '');
+    case 'select': return nameOf(detail.id) + (detail.goal ? (detail.match ? ' · 命中' : ' · 未命中') : '')
+      + (detail.deferred ? ' · 待双击确认' : '');
     case 'enter':
-    case 'back': return nameOf(detail.id);
+    case 'back': return nameOf(detail.id) + (event.kind === 'enter' && detail.deferred ? ' · 待双击确认' : '');
+    case 'commit':
+    case 'undo': {
+      const label = (detail.kind === 'enter' ? '进入 ' : '选择 ') + nameOf(detail.id);
+      return label + ' · 首按于 ' + detail.at.toFixed(0) + ' ms';
+    }
     case 'cancel':
     case 'pause': return target + ' · ' + ({
       blur: '窗口失焦', focus: '离开板面', hidden: '页面隐藏', stop: '结束',
@@ -173,7 +182,8 @@ function render() {
   const goal = displayProfile.targets[practice?.targetIndex ?? 0];
   setText('target', goal ? '下一目标 · ' + nameOf(goal)
     : displayProfile.targets.length ? '已命中全部目标，可继续自由练习' : '自由练习');
-  setText('cue', active ? (practice.input.downAt === null ? '' : '开关按住 · ' ) + nameOf(cursor.id)
+  setText('cue', active ? ((practice.input.downAt === null ? '' : '开关按住 · ') + nameOf(cursor.id)
+    + (practice.pending ? ' · 待双击确认' : ''))
     : phase === 'paused' ? '暂停在 ' + nameOf(cursor.id) : '');
   const last = practice?.chosen.at(-1);
   setText('last-choice', last ? '最近选择 · ' + nameOf(last.id) +

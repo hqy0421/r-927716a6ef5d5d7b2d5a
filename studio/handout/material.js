@@ -12,6 +12,7 @@ export function describeTiming(profile) {
     ["每格停留", profile.dwell + " ms"],
     ["短按持续", profile.minHold + " 至小于 " + profile.longHold + " ms"],
     ["长按持续", "从 " + profile.longHold + " ms 起"],
+    ["双击撤回", profile.doubleTapWindow ? profile.doubleTapWindow + " ms 内同层再按撤回上一选择" : "关闭"],
     ["路径", profile.mode === "rows" ? "按行进组" : "按名称分组"],
   ];
 }
